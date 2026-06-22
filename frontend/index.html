@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kütüphane Yönetim Sistemi</title>
+    <!-- Google Fonts - Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app" class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar hidden">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-book-open logo-icon"></i>
+                    <span>Kütüphane</span>
+                </div>
+                <button id="close-sidebar-btn" class="close-sidebar-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="user-profile-badge">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user-tie" id="avatar-icon"></i>
+                </div>
+                <div class="user-info">
+                    <span id="nav-username" class="nav-username">Misafir</span>
+                    <span id="nav-role" class="nav-role">Ziyaretçi</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-view="books-view">
+                        <a href="#"><i class="fa-solid fa-book"></i><span>Kitap Kataloğu</span></a>
+                    </li>
+                    <!-- Student specific -->
+                    <li class="nav-item student-only hidden" data-view="student-borrows-view">
+                        <a href="#"><i class="fa-solid fa-hand-holding-hand"></i><span>Ödünç Aldıklarım</span></a>
+                    </li>
+                    <li class="nav-item student-only hidden" data-view="student-reservations-view">
+                        <a href="#"><i class="fa-solid fa-clock"></i><span>Rezervasyonlarım</span></a>
+                    </li>
+                    <!-- Librarian & Admin specific -->
+                    <li class="nav-item staff-only hidden" data-view="dashboard-view">
+                        <a href="#"><i class="fa-solid fa-chart-line"></i><span>Yönetici Paneli</span></a>
+                    </li>
+                    <li class="nav-item staff-only hidden" data-view="manage-books-view">
+                        <a href="#"><i class="fa-solid fa-book-medical"></i><span>Kitap Yönetimi</span></a>
+                    </li>
+                    <li class="nav-item staff-only hidden" data-view="manage-borrows-view">
+                        <a href="#"><i class="fa-solid fa-arrows-spin"></i><span>Ödünç İşlemleri</span></a>
+                    </li>
+                    <li class="nav-item staff-only hidden" data-view="manage-reservations-view">
+                        <a href="#"><i class="fa-solid fa-calendar-check"></i><span>Rezervasyonlar</span></a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Çıkış Yap</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button id="toggle-sidebar-btn" class="toggle-sidebar-btn"><i class="fa-solid fa-bars"></i></button>
+                    <h1 id="view-title">Kitap Kataloğu</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Guest Controls -->
+                    <div id="guest-controls">
+                        <button id="show-login-btn" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</button>
+                        <button id="show-register-btn" class="btn btn-secondary"><i class="fa-solid fa-user-plus"></i> Kayıt Ol</button>
+                    </div>
+                    <!-- User Notification/Info -->
+                    <div id="user-controls" class="hidden">
+                        <span id="welcome-message">Hoş geldiniz, <strong id="header-user">...</strong></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Notification Toast Container -->
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- Views Wrapper -->
+            <section class="views-wrapper">
+
+                <!-- 1. GUEST / AUTH VIEW (Overlay Modal-like or embedded in content) -->
+                <div id="auth-view" class="view-panel hidden">
+                    <div class="auth-card-container">
+                        <!-- Login Card -->
+                        <div id="login-card" class="auth-card">
+                            <h2>Giriş Yap</h2>
+                            <p class="auth-subtitle">Kütüphane Yönetim Sistemine erişmek için giriş yapın.</p>
+                            <form id="login-form">
+                                <div class="form-group">
+                                    <label for="login-username">Kullanıcı Adı veya E-posta</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-user"></i>
+                                        <input type="text" id="login-username" required placeholder="admin veya admin@kutuphane.com">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="login-password">Şifre</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-lock"></i>
+                                        <input type="password" id="login-password" required placeholder="••••••••">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+                            </form>
+                            <p class="auth-footer">Hesabınız yok mu? <a href="#" id="switch-to-register">Kayıt Olun</a></p>
+                            
+                            <!-- Demo Credentials Box -->
+                            <div class="demo-credentials">
+                                <h4>Hızlı Demo Hesapları:</h4>
+                                <ul>
+                                    <li><strong>Admin:</strong> admin / admin123</li>
+                                    <li><strong>Kütüphaneci:</strong> kutuphaneci / lib123</li>
+                                    <li><strong>Öğrenci:</strong> ogrenci / student123</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Register Card -->
+                        <div id="register-card" class="auth-card hidden">
+                            <h2>Kayıt Ol</h2>
+                            <p class="auth-subtitle">Yeni bir öğrenci hesabı oluşturun.</p>
+                            <form id="register-form">
+                                <div class="form-group">
+                                    <label for="reg-username">Kullanıcı Adı</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-user"></i>
+                                        <input type="text" id="reg-username" required minlength="3" placeholder="ogrenci123">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-email">E-posta Adresi</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-envelope"></i>
+                                        <input type="email" id="reg-email" required placeholder="ogrenci@email.com">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-password">Şifre</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-lock"></i>
+                                        <input type="password" id="reg-password" required minlength="6" placeholder="••••••••">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-role">Kullanıcı Rolü</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-id-card"></i>
+                                        <select id="reg-role">
+                                            <option value="student">Öğrenci</option>
+                                            <option value="librarian">Kütüphaneci (Test)</option>
+                                            <option value="admin">Yönetici (Test)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
+                            </form>
+                            <p class="auth-footer">Zaten hesabınız var mı? <a href="#" id="switch-to-login">Giriş Yapın</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. BOOKS CATALOG VIEW -->
+                <div id="books-view" class="view-panel">
+                    <div class="catalog-header">
+                        <div class="search-bar-container">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="search-input" placeholder="Kitap Adı, Yazar, Yayınevi veya ISBN ile arayın...">
+                            <button id="search-btn" class="btn btn-primary">Ara</button>
+                        </div>
+                    </div>
+
+                    <!-- Books Grid -->
+                    <div id="books-grid" class="books-grid">
+                        <!-- Book cards will be loaded dynamically here -->
+                        <div class="loading-spinner">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Kitaplar yükleniyor...
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination / Load More -->
+                    <div class="pagination-container">
+                        <button id="load-more-btn" class="btn btn-secondary">Daha Fazla Yükle</button>
+                    </div>
+                </div>
+
+                <!-- 3. STUDENT BORROWS VIEW -->
+                <div id="student-borrows-view" class="view-panel hidden">
+                    <div class="glass-panel">
+                        <h2>Aktif Ödünç Aldığım Kitaplar</h2>
+                        <p class="panel-desc">Teslim tarihi yaklaşan kitaplarınızı zamanında iade etmeyi unutmayın.</p>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kitap Adı</th>
+                                        <th>ISBN</th>
+                                        <th>Ödünç Alma Tarihi</th>
+                                        <th>Son Teslim Tarihi</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-borrows-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. STUDENT RESERVATIONS VIEW -->
+                <div id="student-reservations-view" class="view-panel hidden">
+                    <div class="glass-panel">
+                        <h2>Kitap Rezervasyonlarım</h2>
+                        <p class="panel-desc">Mevcut olmayan kitaplar için oluşturduğunuz taleplerin durumunu buradan takip edebilirsiniz.</p>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kitap Adı</th>
+                                        <th>ISBN</th>
+                                        <th>Rezervasyon Tarihi</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-reservations-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. LIBRARIAN DASHBOARD VIEW -->
+                <div id="dashboard-view" class="view-panel hidden">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon purple"><i class="fa-solid fa-book"></i></div>
+                            <div class="stat-details">
+                                <h3 id="stat-total-books">0</h3>
+                                <p>Toplam Kitap</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                            <div class="stat-details">
+                                <h3 id="stat-total-users">0</h3>
+                                <p>Kayıtlı Kullanıcı</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="fa-solid fa-hand-holding-hand"></i></div>
+                            <div class="stat-details">
+                                <h3 id="stat-active-borrows">0</h3>
+                                <p>Ödünç Verilenler</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-details">
+                                <h3 id="stat-overdue-borrows">0</h3>
+                                <p>Geciken Kitaplar</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div class="stat-details">
+                                <h3 id="stat-pending-reservations">0</h3>
+                                <p>Bekleyen Rezervasyonlar</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Lists Section -->
+                    <div class="reports-section-grid">
+                        <!-- Left: Charts / Graphs -->
+                        <div class="reports-card chart-card">
+                            <h3>Aylık Ödünç Alma İstatistikleri</h3>
+                            <div class="chart-container" id="monthly-chart-container">
+                                <!-- Dynamic custom SVG bar chart will be drawn here -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Popular Books -->
+                        <div class="reports-card list-card">
+                            <h3>En Çok Ödünç Alınan Kitaplar</h3>
+                            <ul id="popular-books-list" class="report-list">
+                                <!-- Dynamic list items -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="reports-section-grid">
+                        <!-- Left: Active Users -->
+                        <div class="reports-card list-card">
+                            <h3>En Aktif Okurlar</h3>
+                            <ul id="active-users-list" class="report-list">
+                                <!-- Dynamic list items -->
+                            </ul>
+                        </div>
+
+                        <!-- Right: Overdue Books Detailed -->
+                        <div class="reports-card table-card-large">
+                            <h3>Geciken Kitap Detayları</h3>
+                            <div class="table-container">
+                                <table class="data-table compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Okuyucu</th>
+                                            <th>Kitap Adı</th>
+                                            <th>Teslim Tarihi</th>
+                                            <th>Gecikme</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="overdue-books-table-body">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. MANAGE BOOKS VIEW (Librarian/Admin) -->
+                <div id="manage-books-view" class="view-panel hidden">
+                    <div class="glass-panel">
+                        <div class="panel-header-action">
+                            <h2>Kitap Kataloğu Yönetimi</h2>
+                            <button id="add-book-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Yeni Kitap Ekle</button>
+                        </div>
+                        
+                        <div class="manage-books-filter-bar">
+                            <input type="text" id="manage-search-input" placeholder="Kitap adı, yazar veya ISBN ile ara...">
+                            <button id="manage-search-btn" class="btn btn-secondary">Ara</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Görsel</th>
+                                        <th>ISBN</th>
+                                        <th>Kitap Adı</th>
+                                        <th>Yazar</th>
+                                        <th>Yayınevi</th>
+                                        <th>Yayın Yılı</th>
+                                        <th>Stok (Mevcut/Toplam)</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manage-books-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="pagination-container">
+                            <button id="manage-load-more-btn" class="btn btn-secondary">Daha Fazla Yükle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. MANAGE BORROWS VIEW (Librarian/Admin) -->
+                <div id="manage-borrows-view" class="view-panel hidden">
+                    <div class="glass-panel">
+                        <div class="panel-header-action">
+                            <h2>Ödünç Alma & İade İşlemleri</h2>
+                            <button id="new-borrow-action-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Manuel Ödünç Ver</button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>İşlem ID</th>
+                                        <th>Kullanıcı</th>
+                                        <th>ISBN</th>
+                                        <th>Kitap Adı</th>
+                                        <th>Ödünç Alma T.</th>
+                                        <th>Son Teslim T.</th>
+                                        <th>İade Tarihi</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manage-borrows-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. MANAGE RESERVATIONS VIEW (Librarian/Admin) -->
+                <div id="manage-reservations-view" class="view-panel hidden">
+                    <div class="glass-panel">
+                        <h2>Kitap Rezervasyonları Yönetimi</h2>
+                        <p class="panel-desc">Mevcut olmayan kitaplar için kullanıcıların oluşturduğu aktif rezervasyon talepleri.</p>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rezervasyon ID</th>
+                                        <th>Kullanıcı</th>
+                                        <th>ISBN</th>
+                                        <th>Kitap Adı</th>
+                                        <th>Rezervasyon T.</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manage-reservations-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: ADD / EDIT BOOK MODAL -->
+    <div id="book-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3 id="book-modal-title">Yeni Kitap Ekle</h3>
+                <button class="close-modal-btn" data-modal="book-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="book-form">
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="book-isbn">ISBN *</label>
+                        <input type="text" id="book-isbn" required placeholder="Örn: 0156027321">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="book-title">Kitap Adı *</label>
+                        <input type="text" id="book-title" required placeholder="Örn: Life of Pi">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="book-author">Yazar *</label>
+                        <input type="text" id="book-author" required placeholder="Örn: Yann Martel">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="book-publisher">Yayınevi *</label>
+                        <input type="text" id="book-publisher" required placeholder="Örn: Harcourt">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="book-year">Yayın Yılı *</label>
+                        <input type="number" id="book-year" required min="0" max="2100" placeholder="Örn: 2002">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="book-quantity">Stok Sayısı (Toplam Adet) *</label>
+                        <input type="number" id="book-quantity" required min="1" max="100" value="3">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="book-image-url">Büyük Görsel URL (İsteğe Bağlı)</label>
+                    <input type="url" id="book-image-url" placeholder="Örn: http://images.amazon.com/images/P/0156027321.01.LZZZZZZZ.jpg">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal-btn" data-modal="book-modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MANUAL BORROW TRANSACTION MODAL -->
+    <div id="borrow-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3>Manuel Ödünç Kitap Ver</h3>
+                <button class="close-modal-btn" data-modal="borrow-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="borrow-form">
+                <div class="form-group">
+                    <label for="borrow-user-id">Öğrenci Seçimi *</label>
+                    <!-- In a real app we'd fetch all users, here we can enter User ID for simplicity -->
+                    <input type="number" id="borrow-user-id" required placeholder="Öğrenci Kullanıcı ID (Örn: 3)">
+                    <small class="form-hint">İpucu: Varsayılan öğrenci hesabı ID'si genellikle 3'tür.</small>
+                </div>
+                <div class="form-group">
+                    <label for="borrow-isbn">Kitap ISBN Kodu *</label>
+                    <input type="text" id="borrow-isbn" required placeholder="Örn: 0156027321">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal-btn" data-modal="borrow-modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Ödünç Ver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Controller Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
